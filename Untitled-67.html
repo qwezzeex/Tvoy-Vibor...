@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профориентационный тест Кузбасса</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            text-align: left;
+            transition: 0.3s;
+        }
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        .option-btn.selected {
+            border-color: #764ba2;
+            background: #f3e8ff;
+            font-weight: bold;
+        }
+        #nextBtn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+        #nextBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #result {
+            display: none;
+            text-align: center;
+        }
+        #result h2 {
+            color: #764ba2;
+            font-size: 2em;
+        }
+        .card {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        .vk-link {
+            display: inline-block;
+            background: #4a76a8;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 20px;
+            text-decoration: none;
+            margin: 15px;
+            font-size: 1.1em;
+        }
+        .restart-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Профориентационный тест</h1>
+        <p class="subtitle">Кемеровская область • 13 вопросов</p>
+        
+        <div id="quiz">
+            <div class="question" id="question"></div>
+            <div id="options"></div>
+            <button id="nextBtn" disabled onclick="nextQuestion()">Далее →</button>
+        </div>
+
+        <div id="result">
+            <h2 id="profTitle"></h2>
+            <p id="profDesc"></p>
+            <div id="profDetails"></div>
+            <button class="restart-btn" onclick="restart()">🔄 Пройти заново</button>
+            <br>
+            <a href="https://vk.com/id673515021" target="_blank" class="vk-link">💬 Написать в ВК</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {text:"Какой тип работы вам ближе?",opts:["Работа с людьми","Работа с техникой","Работа с информацией","Творческая работа","Другое"]},
+            {text:"Любите работать в команде?",opts:["Да","Нет","Не знаю"]},
+            {text:"Нравится решать сложные задачи?",opts:["Да","Нет","Не знаю"]},
+            {text:"Готовы к командировкам?",opts:["Да","Нет","Не знаю"]},
+            {text:"Создавать новое или улучшать?",opts:["Создавать новое","Улучшать","Не знаю"]},
+            {text:"Как относитесь к рутине?",opts:["Положительно","Отрицательно","Нейтрально"]},
+            {text:"Доход важнее интереса?",opts:["Да","Нет","Не знаю"]},
+            {text:"Любите цифры и статистику?",opts:["Да","Нет","Не знаю"]},
+            {text:"Предпочитаемая среда работы?",opts:["Офис","Удалёнка","Цех/лаборатория","На воздухе"]},
+            {text:"Готовы к большой ответственности?",opts:["Да","Нет","Не знаю"]},
+            {text:"Что важнее?",opts:["Стабильность","Карьерный рост","Творчество","Высокий доход"]},
+            {text:"Нравится обучать других?",opts:["Да","Нет","Не знаю"]},
+            {text:"Как справляетесь со стрессом?",opts:["Хорошо","Избегаю","По-разному"]}
+        ];
+
+        const professions = [
+            {title:"💻 Программист",desc:"Создание сайтов, приложений, программ",details:"IT-сфера Кузбасса растёт! Работа в офисе или удалённо. Зарплата: 100-400 тыс.₽",edu:"🎓 КемГУ, КузГТУ, СибГИУ",scores:[1,3,0,0,1,0,2,2,1,0,3,0,0]},
+            {title:"🧪 Химик",desc:"Анализы, исследования, разработка материалов",details:"Лаборатории заводов Кузбасса. Стабильная работа. Зарплата: 60-180 тыс.₽",edu:"🎓 КемГУ (химфак), КузГТУ",scores:[0,0,2,0,1,1,0,1,2,1,0,0,0]},
+            {title:"🔧 Инженер",desc:"Проектирование механизмов и систем",details:"Заводы и шахты Кузбасса. Всегда нужны! Зарплата: 70-250 тыс.₽",edu:"🎓 КузГТУ, СибГИУ",scores:[1,0,2,1,1,0,2,2,2,2,1,0,0]},
+            {title:"👮 Полицейский",desc:"Охрана порядка, защита граждан",details:"Стабильная госслужба. Соцпакет. Зарплата: 45-150 тыс.₽",edu:"🎓 КемГУ (юрфак), Академия МВД",scores:[2,2,0,2,0,0,2,0,0,2,0,0,2]},
+            {title:"👨‍⚕️ Врач",desc:"Лечение, диагностика, помощь людям",details:"Всегда востребованы! Работа в больницах. Зарплата: 80-300 тыс.₽",edu:"🎓 КемГМУ (медицинский университет)",scores:[2,1,1,0,0,0,0,1,2,2,0,2,2]}
+        ];
+
+        let currentQ = 0;
+        let answers = [];
+
+        function showQuestion() {
+            document.getElementById('question').textContent = `Вопрос ${currentQ+1}/13: ${questions[currentQ].text}`;
+            const optDiv = document.getElementById('options');
+            optDiv.innerHTML = '';
+            questions[currentQ].opts.forEach(o => {
+                const b = document.createElement('button');
+                b.className = 'option-btn';
+                b.textContent = o;
+                b.onclick = () => {
+                    document.querySelectorAll('.option-btn').forEach(x => x.classList.remove('selected'));
+                    b.classList.add('selected');
+                    answers[currentQ] = o;
+                    document.getElementById('nextBtn').disabled = false;
+                };
+                if(answers[currentQ] === o) b.classList.add('selected');
+                optDiv.appendChild(b);
+            });
+            document.getElementById('nextBtn').textContent = currentQ === 12 ? '✅ Завершить тест' : 'Далее →';
+            document.getElementById('nextBtn').disabled = !answers[currentQ];
+        }
+
+        function nextQuestion() {
+            if(currentQ < 12) { currentQ++; showQuestion(); }
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            let bestProf = professions[0];
+            let bestScore = 0;
+            
+            professions.forEach(p => {
+                let score = 0;
+                answers.forEach((a,i) => {
+                    const weights = {0:[0,1,2,3,0], 1:[2,0,0], 2:[2,0,0], 3:[2,0,0], 4:[2,1,0], 5:[0,0,1], 6:[2,0,0], 7:[2,0,0], 8:[1,1,2,1], 9:[2,0,0], 10:[1,2,3,2], 11:[2,0,0], 12:[2,0,1]};
+                    score += weights[i] ? (weights[i][questions[i].opts.indexOf(a)] || 0) : 0;
+                });
+                if(score > bestScore) { bestScore = score; bestProf = p; }
+            });
+            
+            document.getElementById('profTitle').textContent = bestProf.title;
+            document.getElementById('profDesc').textContent = bestProf.desc;
+            document.getElementById('profDetails').innerHTML = `
+                <div class="card"><h3>📖 Подробнее:</h3><p>${bestProf.details}</p></div>
+                <div class="card"><h3>🏫 Где учиться в Кузбассе:</h3><p>${bestProf.edu}</p></div>
+            `;
+        }
+
+        function restart() {
+            currentQ = 0;
+            answers = [];
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            showQuestion();
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
